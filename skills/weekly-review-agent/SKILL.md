@@ -64,6 +64,11 @@ Gather hard telemetry for the trailing `{{LOOKBACK_DAYS}}` days using your agent
    - If `{{HEALTH_REPORT}}` exists, extract host/service status, actionable fixes (failed jobs, disk/memory thresholds, failing CI), week-over-week drift, and cleanup or sizing opportunities.
 5. **Project Logs & Handovers (`{{HANDOVER_LOG}}`)** *(optional)*
    - Scan active status notes for tasks marked completed vs. carried over/blocked compared to `{{WEEKLY_CADENCE}}`.
+6. **Semantic `lint` & Rule-Health Check** *(optional read-only pass)*
+   - **Contradictions & stale claims:** Flag dated log rows that conflict with or supersede living topic docs.
+   - **Orphan docs:** List Markdown docs with zero inbound links from your index, `STATUS.md`, or project rules.
+   - **Knowledge capture:** Flag reusable analyses or decisions trapped in chat history that should be filed back into a living doc page.
+   - **4-level mistake hierarchy & no-op check:** For bugs/friction repeated ≥2×, prefer fixing top-down (`1 architecture → 2 types/lint → 3 test → 4 prose last`), and flag prose rules that no longer change behavior.
 
 ### Step 2: Generate the Review Report
 

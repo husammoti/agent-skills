@@ -28,6 +28,15 @@ Audit, compare, or proofread artifacts in **strict isolation from author context
 | **Document / OCR Proofreading** | Rendered PDF page images + OCR text slice (per small page batch) | Follow [OCR & Large PDF Cross-Check](./references/ocr-pdf-crosscheck.md) |
 | **Blind A/B Comparison** | Two or more candidates relabeled `Option A`, `Option B`, randomized order | Score each independently on the same rubric before unblinding labels |
 | **Cold Code / Spec / Deliverable Audit** | Raw artifact + acceptance criteria only (no rationale or prior chat history) | Hunt failures, edge cases, unsupported claims, and inconsistencies |
+| **Two-Axis Git Diff Review** | `git diff --merge-base <base>` + untracked files + spec (if any) | Run 2 parallel isolated jurors: **Standards** (repo rules + code smells) ∥ **Spec** (missing reqs, scope creep, wrong behavior). Never merge axes so clean code that built the wrong thing cannot hide |
+
+## High-Signal Checks (Code & A/B Modes)
+
+- **Gate Integrity & "Zero-Run Green":** Flag deleted/skipped tests, weakened thresholds/timeouts/retries/coverage in the same diff, `TODO`/`NotImplementedError` placeholders, swallowed exceptions (`except: pass`, `catch {}`), tautological assertions, mocks cited as live proof, edited spec criteria matching broken output, and `"exit 0"` with `0 pass` / `no tests ran`.
+- **Proven-by-Run-Only (Adversarial Reviews):** For code-bug claims, require an exact repro command + output breaking stated intent. Drop style/naming/speculative nitpicks and report a `Dropped: N` count per juror.
+- **5-Rung Safety Ladder (Risky Diffs):** Name the *one fact* making the change safe (checking past grep: wire formats, DB columns, teardown paths, callers) and grade proof: `1 asserted` → `2 file:line` → `3 step walk` → `4 runnable script` → `5 live repro`.
+- **A/B Order-Swap Blinding:** Strip words like `eval`, `judge`, `rubric`, `benchmark`, `candidate`, or `arena`. Swap `A`/`B` order in a second pass and treat order flips as ties to eliminate position bias.
+- **Reversibility Tag:** Note `two-way (undo: <how>)` vs `one-way (<irreversible harm>)` on risky changes; only `one-way` changes warrant cross-model review and a pre-fix failing regression test.
 
 ## Standard Blind Juror Workflow
 

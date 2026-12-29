@@ -18,6 +18,7 @@ All skills are MIT-licensed, portable, self-contained, and designed to run local
 | [`video-swipe-vault`](skills/video-swipe-vault/SKILL.md) | Local searchable SQLite FTS5 swipe vault and XSS-safe static HTML gallery for video audits, transcripts, and hooks. | Python 3.10+ (stdlib only) |
 | [`weekly-review-agent`](skills/weekly-review-agent/SKILL.md) | Configurable weekly retrospective auditing git commits, deliverables, and system health with calibration questions. | Prompt-only (configurable) |
 | [`prompt-architect`](skills/prompt-architect/SKILL.md) | Interactive interview workflow that turns rough ideas into structured 6-part Superprompts. | Prompt-only (tool-agnostic) |
+| [`diagnosing-bugs`](skills/diagnosing-bugs/SKILL.md) | Loop-first bug diagnosis: red-capable repro first, ranked hypotheses, `[DEBUG-...]` cleanup, and seam-level regression tests. | Prompt-only (tool-agnostic) |
 
 ## Install
 
