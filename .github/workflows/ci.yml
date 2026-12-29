@@ -1,0 +1,60 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate SKILL.md frontmatter, relative links, and Python syntax
+        run: |
+          python - <<'PY'
+          import pathlib, py_compile, re, sys
+
+          root = pathlib.Path("skills")
+          errors = []
+          skills = sorted(p for p in root.iterdir() if p.is_dir())
+          if not skills:
+              errors.append("No skill directories found under skills/")
+          link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+          code_re = re.compile(r"```.*?```|`[^`]+`", re.S)
+          for sdir in skills:
+              sm = sdir / "SKILL.md"
+              if not sm.is_file():
+                  errors.append(f"Missing SKILL.md in {sdir}")
+                  continue
+              text = sm.read_text(encoding="utf-8")
+              parts = text.split("---", 2)
+              if not text.startswith("---\n") or len(parts) < 3:
+                  errors.append(f"Missing or unclosed YAML frontmatter in {sm}")
+              else:
+                  fm = parts[1]
+                  for field in ("name", "description"):
+                      if not re.search(rf"^{field}:\s*\S+", fm, re.M):
+                          errors.append(f"Missing or empty '{field}:' in {sm}")
+              stripped = code_re.sub("", text)
+              for target in link_re.findall(stripped):
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  clean = target.split("#", 1)[0]
+                  if clean and not (sdir / clean).exists():
+                      errors.append(f"Broken relative link '{target}' in {sm}")
+              for py in sdir.rglob("*.py"):
+                  try:
+                      py_compile.compile(str(py), doraise=True)
+                  except py_compile.PyCompileError as exc:
+                      errors.append(f"Python syntax error in {py}: {exc}")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              raise SystemExit(1)
+          print(f"Validated {len(skills)} skills cleanly.")
+          PY
