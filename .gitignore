@@ -6,4 +6,8 @@ __pycache__/
 .DS_Store
 social_radar_output/
 competitor_intel/
+cro_snapshots/
+video_swipe_vault/
+*.db
+*.sqlite*
 *.log
